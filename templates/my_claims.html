@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Claims - Campus Lost & Found</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .claim-card {
+            border: none;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .detail-box {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .detail-box p {
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+            Campus Lost & Found
+        </a>
+
+        <div>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-sm">
+                Dashboard
+            </a>
+            <a href="{{ url_for('items') }}" class="btn btn-outline-light btn-sm">
+                Browse Items
+            </a>
+            <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">
+                Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+
+    <h2 class="mb-2">My Claims</h2>
+    <p class="text-muted mb-4">
+        Track the status of the found items you have submitted claims for.
+    </p>
+
+    {% if claims %}
+
+        {% for claim in claims %}
+        <div class="card claim-card">
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <h5>{{ claim.item.title }}</h5>
+                        <small class="text-muted">
+                            Claim ID: #{{ claim.id }}
+                        </small>
+                    </div>
+
+                    {% if claim.status == 'Pending' %}
+                        <span class="badge bg-warning text-dark">Pending Verification</span>
+                    {% elif claim.status == 'Approved' and claim.handed_over_at %}
+                        <span class="badge bg-success">Item Handed Over</span>
+                    {% elif claim.status == 'Approved' %}
+                        <span class="badge bg-primary">Approved — Awaiting Handover</span>
+                    {% elif claim.status == 'Rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ claim.status }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <div class="detail-box">
+                            <h6>Item Information</h6>
+                            <p><strong>Category:</strong> {{ claim.item.category }}</p>
+                            <p><strong>Location:</strong> {{ claim.item.location }}</p>
+                            <p><strong>Date:</strong> {{ claim.item.date }}</p>
+                            <p><strong>Description:</strong> {{ claim.item.description }}</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="detail-box">
+                            <h6>Your Claim Details</h6>
+                            <p><strong>Name:</strong>
+                                {{ claim.claimant_name or claim.claimant.name }}
+                            </p>
+                            <p><strong>Roll Number:</strong>
+                                {{ claim.roll_number or 'Not available' }}
+                            </p>
+                            <p><strong>Department:</strong>
+                                {{ claim.department or 'Not available' }}
+                            </p>
+                            <p><strong>Phone:</strong>
+                                {{ claim.phone or 'Not available' }}
+                            </p>
+                            <p><strong>Email:</strong>
+                                {{ claim.college_email or claim.claimant.email }}
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mt-3">
+                    <h6>Your Ownership Explanation</h6>
+                    <p class="text-muted">{{ claim.message }}</p>
+                </div>
+
+                {% if claim.status == 'Pending' %}
+                    <div class="alert alert-warning mt-3 mb-0">
+                        Your claim is waiting for staff verification.
+                        Please visit the college Lost & Found room with your college ID.
+                    </div>
+
+                {% elif claim.status == 'Approved' and not claim.handed_over_at %}
+                    <div class="alert alert-success mt-3 mb-0">
+                        Your claim has been approved. Please visit the Lost & Found room
+                        to collect your item. The handover is not yet recorded.
+                    </div>
+
+                {% elif claim.status == 'Approved' and claim.handed_over_at %}
+                    <div class="alert alert-success mt-3 mb-0">
+                        <strong>Item successfully handed over.</strong><br>
+                        Handover date:
+                        {{ claim.handed_over_at.strftime('%d %b %Y, %I:%M %p') }}
+                    </div>
+
+                {% elif claim.status == 'Rejected' %}
+                    <div class="alert alert-danger mt-3 mb-0">
+                        <strong>Your claim was rejected.</strong><br>
+                        Reason:
+                        {{ claim.rejection_reason or 'Please contact the Lost & Found staff for details.' }}
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+        {% endfor %}
+
+    {% else %}
+
+        <div class="alert alert-info">
+            You have not submitted any claims yet.
+            <a href="{{ url_for('items') }}">Browse found items</a>
+            to find something that belongs to you.
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
