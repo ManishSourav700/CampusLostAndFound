@@ -21,7 +21,10 @@ from datetime import datetime
 
 app = Flask(__name__)
 
-app.config["SECRET_KEY"] = "CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_KEY"
+app.config["SECRET_KEY"] = os.environ.get(
+    "SECRET_KEY",
+    "local-development-secret-change-before-deployment"
+)
 database_url = os.environ.get("DATABASE_URL")
 
 if database_url and database_url.startswith("postgres://"):
